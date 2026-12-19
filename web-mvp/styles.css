@@ -1,0 +1,633 @@
+/* Fidelidad 1:1 a diseno/Control para PC.html (844×390 escalado a cualquier móvil) */
+
+:root {
+  --bg: #000000;
+  --surface: #0d1017;
+  --surface-pill: #0b0e14;
+  --well: #06070a;
+  --knob: #0f131b;
+  --touchpad: #07080b;
+  --border: #1d2535;
+  --accent: #2d7bff;
+  --accent-hi: #5a9bff;
+  --accent-press: #12306b;
+  --text: #d5deef;
+  --text-hi: #cfe0ff;
+  --text-muted: #9aa6bd;
+  --danger: #f87171;
+  --pad-scale: 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Alternancia visual Xbox / PlayStation */
+body[data-profile="xbox"] .ds4-only,
+body[data-profile="xbox"] .ps-touchpad {
+  display: none !important;
+}
+
+body[data-profile="ds4"] .xbox-only {
+  display: none !important;
+}
+
+/* Viewport que centra el canvas exacto 844×390 en negro OLED */
+.pad-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Canvas exacto de diseno/Control para PC.html */
+.pad-shell {
+  position: relative;
+  width: 844px;
+  height: 390px;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 306px 232px 306px;
+  grid-template-rows: 56px 334px;
+  background-color: var(--bg);
+  transform: scale(var(--pad-scale));
+  transform-origin: center center;
+  overflow: hidden;
+}
+
+/* Estado presionado fiel al diseño */
+.pad-btn {
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.08s;
+}
+
+.pad-btn.active {
+  transform: scale(0.95);
+  background-color: var(--accent-press) !important;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(45, 123, 255, 0.55) !important;
+}
+
+/* Hombros izquierdos y derechos (medidas exactas del artboard) */
+.shoulder-left {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0 0 24px;
+}
+
+.shoulder-right {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 10px 24px 0 0;
+}
+
+.shoulder-trigger,
+.shoulder-bumper {
+  width: 120px;
+  height: 44px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.shoulder-trigger {
+  border-radius: 14px 14px 10px 10px;
+  border-top: 3px solid var(--accent);
+}
+
+.bumper-left {
+  border-radius: 22px 10px 10px 22px;
+}
+
+.bumper-right {
+  border-radius: 10px 22px 22px 10px;
+}
+
+/* Pill central de estado */
+.status-cell {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 14px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background-color: var(--surface-pill);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status-pill:active {
+  border-color: var(--accent);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #f59e0b;
+  flex: 0 0 auto;
+}
+
+.status-dot.connected {
+  background-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.status-dot.disconnected {
+  background-color: var(--danger);
+}
+
+/* Clusters exactos */
+.cluster {
+  position: relative;
+}
+
+.stick-wrap {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Xbox: stick izquierdo arriba (34, 38), cruceta abajo (130, 176) */
+body[data-profile="xbox"] .stick-left-pos {
+  left: 34px;
+  top: 38px;
+}
+
+body[data-profile="xbox"] .dpad-left-pos {
+  left: 130px;
+  top: 176px;
+}
+
+/* PlayStation: cruceta arriba (34, 22), stick izquierdo abajo (150, 178) */
+body[data-profile="ds4"] .dpad-left-pos {
+  left: 34px;
+  top: 22px;
+}
+
+body[data-profile="ds4"] .stick-left-pos {
+  left: 150px;
+  top: 178px;
+}
+
+/* Joystick analógico exacto (124×124, palanca 74×74) */
+.joystick {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background-color: var(--well);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.joystick-knob {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background-color: var(--knob);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 24px rgba(45, 123, 255, 0.35);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.joystick.active .joystick-knob {
+  background-color: var(--accent-press);
+  box-shadow: 0 0 28px rgba(45, 123, 255, 0.65);
+}
+
+/* Botón L3 / R3 discreto bajo el borde del stick */
+.thumb-btn {
+  margin-top: 4px;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Cruceta 3×3 exacta (132×132, celdas 44×44) */
+.dpad-grid {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  touch-action: none;
+}
+
+.dpad-arm,
+.dpad-center {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+  border-radius: 12px 12px 0 0;
+}
+
+.dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+  border-radius: 12px 0 0 12px;
+}
+
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.dpad-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+  border-radius: 0 12px 12px 0;
+}
+
+.dpad-down {
+  grid-column: 2;
+  grid-row: 3;
+  border-radius: 0 0 12px 12px;
+}
+
+.dpad-arm.active {
+  background-color: var(--accent-press);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(45, 123, 255, 0.55);
+}
+
+/* Centro exacto */
+.cluster-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+body[data-profile="xbox"] .cluster-center {
+  gap: 44px;
+  padding-top: 26px;
+}
+
+body[data-profile="ds4"] .cluster-center {
+  gap: 16px;
+  padding-top: 6px;
+}
+
+.ps-touchpad {
+  width: 208px;
+  height: 112px;
+  border-radius: 16px;
+  background-color: var(--touchpad);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+}
+
+.touchpad-bar {
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--accent);
+}
+
+.center-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-profile="xbox"] .center-row {
+  gap: 14px;
+}
+
+body[data-profile="ds4"] .center-row {
+  gap: 12px;
+}
+
+.meta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-hi);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body[data-profile="xbox"] .meta-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+body[data-profile="ds4"] .meta-btn {
+  width: 70px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.guide-btn {
+  border-radius: 50%;
+  background-color: var(--surface);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 22px rgba(45, 123, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-profile="xbox"] .guide-btn {
+  width: 60px;
+  height: 60px;
+}
+
+body[data-profile="ds4"] .guide-btn {
+  width: 56px;
+  height: 56px;
+}
+
+.bottom-aux-btn {
+  width: 56px;
+  height: 44px;
+  border-radius: 22px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cluster derecho exacto: diamante 160×160 arriba, stick 124×124 abajo */
+.face-diamond {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  top: 14px;
+}
+
+body[data-profile="xbox"] .face-diamond {
+  left: 120px;
+}
+
+body[data-profile="ds4"] .face-diamond {
+  left: 118px;
+}
+
+.face-btn {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-hi);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.face-primary {
+  background-color: var(--accent);
+  border-color: var(--accent-hi);
+  box-shadow: 0 0 22px rgba(45, 123, 255, 0.45);
+  color: #000000;
+}
+
+.face-north {
+  left: 52px;
+  top: 0;
+}
+
+.face-west {
+  left: 0;
+  top: 52px;
+}
+
+.face-east {
+  left: 104px;
+  top: 52px;
+}
+
+.face-south {
+  left: 52px;
+  top: 104px;
+}
+
+body[data-profile="xbox"] .stick-right-pos {
+  left: 40px;
+  top: 184px;
+}
+
+body[data-profile="ds4"] .stick-right-pos {
+  left: 32px;
+  top: 178px;
+}
+
+/* Menú rápido desplegable al tocar la pill */
+.quick-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.quick-menu-card {
+  width: min(320px, 92vw);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 0 36px rgba(45, 123, 255, 0.25);
+}
+
+.quick-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-hi);
+}
+
+.menu-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--well);
+  border: 1px solid var(--border);
+  font-size: 18px;
+}
+
+.profile-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--well);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.profile-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.profile-btn.active {
+  background: var(--accent);
+  color: #000000;
+  box-shadow: 0 0 14px rgba(45, 123, 255, 0.45);
+}
+
+.quick-menu-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.menu-action-btn {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface-pill);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-hi);
+}
+
+.telemetry-mini {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Aviso de orientación vertical */
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.94);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.rotate-card {
+  max-width: 300px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.rotate-icon {
+  font-size: 40px;
+  color: var(--accent);
+}
+
+.rotate-card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+@media (orientation: portrait) {
+  body:not(.ignore-portrait) .rotate-overlay {
+    display: flex;
+  }
+}

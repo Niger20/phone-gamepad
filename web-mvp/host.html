@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control para PC · Panel Host</title>
+  <link rel="stylesheet" href="host.css">
+</head>
+<body>
+  <div class="host-shell">
+    <!-- Cabecera principal -->
+    <header class="host-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#cfe0ff" stroke-width="2">
+            <circle cx="13" cy="13" r="9"></circle>
+            <circle cx="13" cy="13" r="2.5" fill="#2d7bff" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Control para PC</h1>
+          <p id="server-meta" class="muted">Conectando con el servidor local...</p>
+        </div>
+      </div>
+
+      <div class="header-pills">
+        <span id="pill-connected" class="stat-pill">
+          <span class="dot"></span>
+          <span>0 conectados</span>
+        </span>
+        <span id="pill-slots" class="stat-pill">0 / 10 controles</span>
+        <label class="ip-picker">
+          <span>Red QR</span>
+          <select id="ip-select" aria-label="Interfaz de red para los códigos QR"></select>
+        </label>
+        <button id="btn-apk-qr" type="button" class="btn btn-outline hidden">QR App Android</button>
+      </div>
+    </header>
+
+    <!-- Barra de jugadores conectados en vivo -->
+    <section class="online-bar" aria-label="Jugadores conectados">
+      <span class="online-label">En línea ahora</span>
+      <div id="online-strip" class="online-strip">
+        <span class="online-empty">Ningún jugador conectado todavía — escanea un QR abajo para unirte.</span>
+      </div>
+    </section>
+
+    <!-- Barra de creación de controles a petición -->
+    <section class="toolbar" aria-label="Gestionar controles">
+      <div class="toolbar-left">
+        <button id="btn-add-one" type="button" class="btn btn-primary">+ Agregar jugador</button>
+        <div class="presets-group" role="group" aria-label="Presets de jugadores">
+          <button type="button" class="btn btn-preset" data-target-count="2">2P</button>
+          <button type="button" class="btn btn-preset" data-target-count="4">4P</button>
+          <button type="button" class="btn btn-preset" data-target-count="6">6P</button>
+          <button type="button" class="btn btn-preset" data-target-count="10">10P</button>
+        </div>
+        <div class="bulk-group">
+          <input id="bulk-count" type="number" min="1" max="10" value="4" aria-label="Cantidad de controles a añadir">
+          <button id="btn-create-bulk" type="button" class="btn">+ Añadir N</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button id="btn-cleanup" type="button" class="btn btn-ghost">Limpiar vacíos</button>
+      </div>
+    </section>
+
+    <div class="notice-bar">
+      <strong>Tip:</strong> Windows XInput admite hasta <strong>4 controles Xbox 360</strong> simultáneos; del jugador <strong>5 al 10</strong> se asigna automáticamente <strong>PlayStation (DS4)</strong>. Toca cualquier código QR para ampliarlo.
+    </div>
+
+    <div id="alert-box" class="alert-box hidden" role="alert"></div>
+
+    <!-- Grid de jugadores -->
+    <main id="slots-grid" class="slots-grid" aria-live="polite"></main>
+
+    <footer class="host-footer">
+      <span id="slots-summary">0 / 10 controles activos</span>
+      <span>Mismo protocolo de 16 bytes · Failsafe 400 ms · Actualización en vivo</span>
+    </footer>
+  </div>
+
+  <!-- Modal para ampliar código QR -->
+  <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="qr-modal-title">Jugador 1</h2>
+          <p id="qr-modal-sub" class="muted">Escanea desde tu teléfono</p>
+        </div>
+        <button id="qr-modal-close" type="button" class="modal-close" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-qr-frame">
+        <img id="qr-modal-img" src="" alt="Código QR ampliado">
+      </div>
+      <a id="qr-modal-link" class="slot-url modal-url" href="#" target="_blank" rel="noopener"></a>
+    </div>
+  </div>
+
+  <script src="host.js"></script>
+</body>
+</html>

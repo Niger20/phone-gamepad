@@ -1,0 +1,33 @@
+# Entornos virtuales de Python
+.venv/
+pc-server/.venv/
+
+# Cachés de Python y pruebas
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Flutter / Dart / Android
+mobile-app/build/
+mobile-app/.dart_tool/
+mobile-app/.flutter-plugins
+mobile-app/.flutter-plugins-dependencies
+mobile-app/.packages
+mobile-app/android/.gradle/
+mobile-app/android/local.properties
+mobile-app/android/captures/
+mobile-app/android/app/debug/
+mobile-app/android/app/profile/
+mobile-app/android/app/release/
+mobile-app/android/key.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Variables de entorno, logs y sistema
+.env
+*.log
+.DS_Store
+Thumbs.db

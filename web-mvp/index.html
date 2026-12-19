@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Control para PC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-profile="xbox">
+  <div id="rotate-overlay" class="rotate-overlay" aria-hidden="true">
+    <div class="rotate-card">
+      <div class="rotate-icon" aria-hidden="true">↻</div>
+      <h2>Gira tu teléfono en horizontal</h2>
+      <p>El control está diseñado para usarse con ambos pulgares.</p>
+      <button id="dismiss-rotate" type="button" class="menu-action-btn">Usar ahora</button>
+    </div>
+  </div>
+
+  <!-- Menú rápido (se abre al tocar la pill de estado) -->
+  <div id="quick-menu" class="quick-menu hidden" role="dialog" aria-label="Ajustes del control">
+    <div class="quick-menu-card">
+      <div class="quick-menu-head">
+        <span id="menu-slot-title">Jugador 1</span>
+        <button id="close-menu" type="button" class="menu-close" aria-label="Cerrar">×</button>
+      </div>
+      <div class="profile-switch">
+        <button id="profile-xbox" type="button" class="profile-btn active" data-set-profile="xbox">Xbox</button>
+        <button id="profile-ds4" type="button" class="profile-btn" data-set-profile="ds4">PlayStation</button>
+      </div>
+      <div class="quick-menu-actions">
+        <button id="fullscreen-btn" type="button" class="menu-action-btn">Pantalla completa</button>
+        <button id="reconnect-btn" type="button" class="menu-action-btn">Reconectar</button>
+      </div>
+      <div id="telemetry-mini" class="telemetry-mini">En reposo · 60 Hz</div>
+    </div>
+  </div>
+
+  <div class="pad-viewport">
+  <div class="pad-shell" id="pad-shell">
+    <!-- Fila superior: LT/LB | Estado | RB/RT -->
+    <div class="shoulder-left">
+      <button type="button" class="pad-btn shoulder-trigger" data-trigger="lt" data-label-xbox="LT" data-label-ds4="L2" aria-label="Gatillo izquierdo">LT</button>
+      <button type="button" class="pad-btn shoulder-bumper bumper-left" data-btn="lb" data-label-xbox="LB" data-label-ds4="L1" aria-label="Bumper izquierdo">LB</button>
+    </div>
+
+    <div class="status-cell">
+      <button id="status-pill" type="button" class="status-pill" aria-label="Estado y ajustes del control">
+        <span id="conn-dot" class="status-dot" aria-hidden="true"></span>
+        <span id="conn-text">Conectando...</span>
+      </button>
+    </div>
+
+    <div class="shoulder-right">
+      <button type="button" class="pad-btn shoulder-bumper bumper-right" data-btn="rb" data-label-xbox="RB" data-label-ds4="R1" aria-label="Bumper derecho">RB</button>
+      <button type="button" class="pad-btn shoulder-trigger" data-trigger="rt" data-label-xbox="RT" data-label-ds4="R2" aria-label="Gatillo derecho">RT</button>
+    </div>
+
+    <!-- Cluster izquierdo: asimétrico en Xbox, simétrico en PlayStation -->
+    <section class="cluster cluster-left" aria-label="Controles izquierdos">
+      <div class="stick-wrap stick-left-pos">
+        <div class="joystick" id="stick-left" data-stick="left" aria-label="Stick izquierdo">
+          <div class="joystick-knob" id="knob-left"></div>
+        </div>
+        <button type="button" class="pad-btn thumb-btn" data-btn="l3" aria-label="L3">L3</button>
+      </div>
+
+      <div class="dpad-grid dpad-left-pos" id="dpad" aria-label="Cruceta direccional">
+        <div class="dpad-arm dpad-up" data-dir="up">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l5 8H3z" fill="#cfe0ff"></path></svg>
+        </div>
+        <div class="dpad-arm dpad-left" data-dir="left">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="transform: rotate(-90deg)"><path d="M8 3l5 8H3z" fill="#cfe0ff"></path></svg>
+        </div>
+        <div class="dpad-center"><span class="dpad-dot"></span></div>
+        <div class="dpad-arm dpad-right" data-dir="right">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="transform: rotate(90deg)"><path d="M8 3l5 8H3z" fill="#cfe0ff"></path></svg>
+        </div>
+        <div class="dpad-arm dpad-down" data-dir="down">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="transform: rotate(180deg)"><path d="M8 3l5 8H3z" fill="#cfe0ff"></path></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Centro -->
+    <section class="cluster cluster-center" aria-label="Controles centrales">
+      <!-- Panel táctil (solo visible en PlayStation) -->
+      <button type="button" class="pad-btn ps-touchpad" data-btn="extra" aria-label="Panel táctil">
+        <span class="touchpad-bar"></span>
+      </button>
+
+      <!-- Fila View / Guía-PS / Menú -->
+      <div class="center-row">
+        <button type="button" class="pad-btn meta-btn meta-back" data-btn="back" aria-label="Vista o Crear">
+          <span class="xbox-only">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="1.6"><rect x="2" y="5" width="9" height="9" rx="1.5"></rect><path d="M6 5V3.5A1.5 1.5 0 0 1 7.5 2h7A1.5 1.5 0 0 1 16 3.5v7a1.5 1.5 0 0 1-1.5 1.5H11"></path></svg>
+          </span>
+          <span class="ds4-only">Crear</span>
+        </button>
+
+        <button type="button" class="pad-btn guide-btn" data-btn="guide" aria-label="Botón central Guía o PS">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="2"><circle cx="13" cy="13" r="9"></circle><circle cx="13" cy="13" r="2.5" fill="#2d7bff" stroke="none"></circle></svg>
+        </button>
+
+        <button type="button" class="pad-btn meta-btn meta-start" data-btn="start" aria-label="Menú u Opciones">
+          <span class="xbox-only">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h12M3 9h12M3 13h12"></path></svg>
+          </span>
+          <span class="ds4-only">Opciones</span>
+        </button>
+      </div>
+
+      <!-- Botón inferior: Compartir (Xbox) / Silenciar micrófono (PlayStation) -->
+      <button type="button" class="pad-btn bottom-aux-btn" data-btn="extra" aria-label="Compartir o micrófono">
+        <span class="xbox-only">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12V2.5M5.5 6L9 2.5 12.5 6M3 10v4.5A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V10"></path></svg>
+        </span>
+        <span class="ds4-only">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="1.5" width="5" height="9" rx="2.5"></rect><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.5"></path></svg>
+        </span>
+      </button>
+    </section>
+
+    <!-- Cluster derecho: botones arriba, stick abajo -->
+    <section class="cluster cluster-right" aria-label="Controles derechos">
+      <div class="face-diamond">
+        <button type="button" class="pad-btn face-btn face-north" data-btn="north" aria-label="Y o Triángulo">
+          <span class="xbox-only">Y</span>
+          <span class="ds4-only">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="2.4" stroke-linejoin="round"><path d="M12 4l8 14H4z"></path></svg>
+          </span>
+        </button>
+
+        <button type="button" class="pad-btn face-btn face-west" data-btn="west" aria-label="X o Cuadrado">
+          <span class="xbox-only">X</span>
+          <span class="ds4-only">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="2.4" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5"></rect></svg>
+          </span>
+        </button>
+
+        <button type="button" class="pad-btn face-btn face-east" data-btn="east" aria-label="B o Círculo">
+          <span class="xbox-only">B</span>
+          <span class="ds4-only">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#cfe0ff" stroke-width="2.4"><circle cx="12" cy="12" r="7.5"></circle></svg>
+          </span>
+        </button>
+
+        <button type="button" class="pad-btn face-btn face-south face-primary" data-btn="south" aria-label="A o Equis">
+          <span class="xbox-only">A</span>
+          <span class="ds4-only">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#000000" stroke-width="2.8" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"></path></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="stick-wrap stick-right-pos">
+        <div class="joystick" id="stick-right" data-stick="right" aria-label="Stick derecho">
+          <div class="joystick-knob" id="knob-right"></div>
+        </div>
+        <button type="button" class="pad-btn thumb-btn" data-btn="r3" aria-label="R3">R3</button>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <script src="gamepad.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+services:
+  flutter:
+    build: .
+    image: phone-gamepad-flutter:local
+    working_dir: /app
+    volumes:
+      - .:/app
+      - flutter_pub_cache:/root/.pub-cache
+      - flutter_gradle_cache:/root/.gradle
+    environment:
+      - PUB_CACHE=/root/.pub-cache
+      - GRADLE_USER_HOME=/root/.gradle
+
+volumes:
+  flutter_pub_cache:
+  flutter_gradle_cache:
