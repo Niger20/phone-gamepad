@@ -1,170 +1,120 @@
-# Phone Gamepad (`Control para PC`)
+# Control para PC (`phone-gamepad`)
 
-Convierte uno o varios teléfonos (hasta **10 jugadores simultáneos**) en controles virtuales nativos de **Xbox 360 (XInput)** o **DualShock 4** para Windows, reconocidos directamente por Steam, Xbox Game Pass y emuladores.
+Convierte tu teléfono —o los de tus amigos— en controles inalámbricos de **Xbox 360** o **PlayStation (DualShock 4)** para jugar en Windows. Compatible con **Steam**, **Xbox Game Pass**, juegos locales y emuladores.
 
-Funciona desde el **navegador móvil** (sin instalar nada, vía WebSocket a `60 Hz`) o desde la **app nativa Android en Flutter** (vía UDP directo a `100 Hz` con medición de latencia RTT y autodescubrimiento en red local), con emparejamiento por **código QR** desde un **Panel Host web** en la PC.
-
----
-
-## Características principales
-
-- **Doble perfil en caliente:** **Xbox 360** y **DualShock 4** (emulados a nivel de kernel con `ViGEmBus`).
-- **Multi-control a petición (1 a 10 jugadores):** crea, resetea o elimina controles en vivo desde `http://localhost:8080/host` con presets rápidos (`2P`, `4P`, `6P`, `10P`) y un QR independiente por jugador.
-  - *Nota de Windows:* XInput admite hasta **4 controles Xbox 360** simultáneos; del jugador **5 al 10** se asigna automáticamente **DualShock 4**.
-- **Dos formas de jugar:**
-  - **Web móvil (`60 Hz`):** diseño OLED negro `#000000` + azul `#2d7bff` fiel a `844×390` escalado proporcionalmente a cualquier pantalla horizontal.
-  - **App Android en Flutter (`100 Hz`):** protocolo binario UDP directo, escáner QR, búsqueda automática en Wi-Fi (`Discovery UDP 5554`), panel táctil DS4 y medición RTT en milisegundos.
-- **Seguridad de entrada (Failsafe):** watchdog independiente de **`400 ms`** por control que suelta todos los botones y centra todos los ejes si se pierde la señal.
-- **Sin IPs fijas:** detección dinámica de interfaces LAN (incluyendo Hotspot móvil de Windows), selección de red en el Panel Host y QR SVG ampliable.
-- **Compilación limpia con Docker:** incluye `Dockerfile` y script PowerShell para analizar, probar y compilar el APK sin instalar Flutter SDK ni Android Studio en Windows.
+Juega desde el **navegador de tu teléfono** sin instalar nada (funciona en Android y iPhone), o instala la **app de Android** para tener la menor latencia posible.
 
 ---
 
-## Arquitectura
+## Qué puedes hacer
 
-```mermaid
-flowchart LR
-    Web["Navegador móvil<br/>web-mvp (60 Hz WS)"] --> Host["pc-server/main.py<br/>HTTP/WS 8080 · UDP 5555..5564<br/>Discovery UDP 5554"]
-    App["App Android Flutter<br/>mobile-app (100 Hz UDP)"] --> Host
-    Panel["Panel Host PC<br/>/host (hasta 10 QRs)"] <--> Host
-    Host --> Sessions["session_manager.py<br/>Parser + Failsafe 400 ms por slot"]
-    Sessions --> Driver["gamepad_driver.py<br/>VX360Gamepad / VDS4Gamepad"]
-    Driver --> ViGEm["ViGEmBus (Kernel Driver)<br/>Windows XInput / DS4"]
-```
-
-| Componente | Tecnología | Puerto por defecto |
-| :--- | :--- | :--- |
-| **Servidor PC + Panel Host** | Python 3.11+ (`asyncio`, `vgamepad`, `websockets`, `qrcode`) | HTTP/WS `8080` |
-| **Entradas de mando UDP** | Protocolo binario 16 bytes (`<HBHhhhhBBB`) | UDP `5555..5564` |
-| **Autodescubrimiento LAN** | Broadcast UDP (`PHONE_GAMEPAD_DISCOVER`) | UDP `5554` |
-| **Driver Virtual Windows** | [ViGEmBus](https://github.com/nefarius/ViGEmBus) | Kernel |
-| **Control Web Móvil** | HTML5 / CSS3 / JS (`Pointer Events`) | Servido en `/` |
-| **App Móvil Nativa** | Flutter / Dart (`RawDatagramSocket`, `mobile_scanner`) | APK Android |
+- **Hasta 10 jugadores al mismo tiempo:** agrega o quita controles desde tu PC cuando los necesites con los botones **`2P`**, **`4P`**, **`6P`** o **`10P`**.
+- **Conexión por código QR:** cada jugador escanea su propio QR desde la cámara del teléfono y queda listo para jugar.
+- **Xbox o PlayStation en un toque:** cambia el tipo de control al instante desde la PC o desde el mismo teléfono (incluye panel táctil en modo PlayStation).
+- **Seguro para tus partidas:** si un teléfono se bloquea o pierde Wi-Fi, el programa suelta todos los botones automáticamente para que tu personaje no se quede caminando solo.
+- **Panel visual en tu PC:** ve en vivo qué jugadores están conectados, desde qué medio entraron (navegador o app) y amplía cualquier QR en pantalla completa para que todos lo escaneen fácilmente.
 
 ---
 
-## Requisitos
+## Antes de empezar
 
-- **Windows 10 / 11** con [**ViGEmBus**](https://github.com/nefarius/ViGEmBus) instalado y en ejecución (`sc.exe query ViGEmBus` → `RUNNING`):
-  ```powershell
-  winget install --id ViGEm.ViGEmBus
-  ```
-- **Python 3.11+** (recomendado Python 3.13).
-- *(Opcional)* **Docker Desktop** si deseas compilar el APK de Android desde `mobile-app/` sin instalar Flutter ni Android Studio.
+Necesitas una PC con **Windows 10 u 11** y dos herramientas gratuitas (se instalan una sola vez):
+
+1. **Driver de controles virtuales (ViGEmBus):** abre PowerShell y ejecuta:
+   ```powershell
+   winget install --id ViGEm.ViGEmBus
+   ```
+   *(O descárgalo desde la página oficial de [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases). Si te pide reiniciar la PC, reiníciala una vez.)*
+2. **Python 3.11 o superior:** descárgalo desde [python.org](https://www.python.org/downloads/) (o con `winget install --id Python.Python.3.13`).
 
 ---
 
-## Instalación rápida (PC)
+## Cómo empezar a jugar (3 pasos)
+
+### 1. Descarga y prepara el programa (solo la primera vez)
+Abre PowerShell dentro de la carpeta del proyecto y ejecuta:
 
 ```powershell
 git clone https://github.com/Niger20/phone-gamepad.git
 cd phone-gamepad
-
 py -3.13 -m venv pc-server\.venv
 pc-server\.venv\Scripts\python.exe -m pip install -r pc-server\requirements.txt
 ```
 
-### Iniciar el servidor y el Panel Host
+### 2. Ábrelo con doble clic
+Haz doble clic en **`iniciar_control_pc.bat`**.
 
-- **Opción 1 (doble clic):** abre `iniciar_control_pc.bat`.
-- **Opción 2 (terminal):**
-  ```powershell
-  pc-server\.venv\Scripts\python.exe pc-server\main.py
-  ```
+Se abrirá una ventana negra y, en tu navegador de la PC, aparecerá automáticamente el **Panel de Control** en **`http://localhost:8080/host`**.
 
-El navegador de tu PC abrirá automáticamente **`http://localhost:8080/host`**:
-1. Elige la interfaz de red correcta (**Wi-Fi** o **Hotspot de Windows** `192.168.137.x`).
-2. Pulsa **`+ Agregar jugador`** o los presets **`2P` / `4P` / `6P` / `10P`**.
-3. Escanea el QR de cada jugador desde el navegador móvil o desde la app Android.
-4. La barra **En línea ahora** mostrará en vivo qué jugadores están conectados, su perfil, transporte (`Web` / `App UDP`) e IP.
+### 3. Conecta los teléfonos
+1. Asegúrate de que los teléfonos estén en el **mismo Wi-Fi** que tu PC.
+2. En el panel de la PC, pulsa **`+ Agregar jugador`** (o **`2P` / `4P` / `6P` / `10P`**).
+3. Toca cualquier **código QR** si quieres ampliarlo y escanéalo con la cámara de cada teléfono.
+4. En la parte superior del panel (**En línea ahora**) verás aparecer cada jugador conforme se conecta.
 
-#### Opciones útiles de CLI
-
-| Flag | Descripción | Por defecto |
-| :--- | :--- | :--- |
-| `--port` / `--udp-port` | Puerto UDP base (`slot N = base + N - 1`) | `5555` |
-| `--web-port` | Puerto HTTP + WebSocket + Panel Host | `8080` |
-| `--discovery-port` | Puerto UDP para autodescubrimiento LAN | `5554` |
-| `--slots` | Cantidad inicial de controles a crear (`0..10`) | `1` |
-| `--timeout-ms` | Tiempo de inactividad antes del failsafe | `400` |
-| `--no-browser` | No abre automáticamente el Panel Host | `false` |
-| `--no-web` | Ejecuta únicamente el servidor UDP | `false` |
-| `--simulate` | Modo simulado en memoria (sin `ViGEmBus`) | `false` |
+¡Listo! Ya puedes abrir tu juego o probar los botones en Windows escribiendo `joy.cpl` en el menú Inicio.
 
 ---
 
-## App Android (Flutter + Docker)
+## Usar el control en el teléfono
 
-El proyecto incluye una configuración Docker lista con `ghcr.io/cirruslabs/flutter:stable`:
+### Opción A — Desde el navegador (Android y iPhone, sin instalar nada)
+1. Abre la cámara, escanea el QR de tu jugador y abre el enlace **`http://...`**.
+2. **Gira el teléfono en horizontal** para jugar cómodamente con ambos pulgares.
+3. Toca la pastilla superior **`Conectado a PC · J1`** para:
+   - Cambiar entre **Xbox** y **PlayStation**.
+   - Activar **Pantalla completa**.
+   - Reconectar si cambiaste de app.
 
-```powershell
-.\mobile-app\flutter_docker.ps1 pub get
-.\mobile-app\flutter_docker.ps1 analyze
-.\mobile-app\flutter_docker.ps1 test
-.\mobile-app\flutter_docker.ps1 build apk --release
-```
-
-El APK compilado queda en:
-`mobile-app/build/app/outputs/flutter-apk/app-release.apk`
-
-Cuando el APK existe, el Panel Host muestra automáticamente el botón **QR App Android** para descargarlo directamente desde `http://<IP_PC>:8080/download/app.apk`.
-
----
-
-## Protocolo Binario (16 bytes)
-
-Todos los clientes (Web y Flutter) envían exactamente el mismo paquete **Little-Endian** (`<HBHhhhhBBB`, magic `0x4750` `"GP"`):
-
-| Offset | Tamaño | Tipo | Campo | Descripción |
-| :---: | :---: | :--- | :--- | :--- |
-| `0` | 2 B | `uint16` | `magic` | `0x4750` (`"GP"`) |
-| `2` | 1 B | `uint8` | `profile` | `0` = Xbox 360, `1` = DualShock 4 |
-| `3` | 2 B | `uint16` | `buttons` | Máscara de 16 bits (ABXY/PS, LB/RB, Start/Back, L3/R3, Guide/PS, D-Pad, Touchpad) |
-| `5..12` | 8 B | `4 × int16` | `lx, ly, rx, ry` | Ejes analógicos (`-32768..32767`, `+X` derecha, `+Y` arriba) |
-| `13..14` | 2 B | `2 × uint8` | `lt, rt` | Gatillos `LT/L2` y `RT/R2` (`0..255`) |
-| `15` | 1 B | `uint8` | `seq` | Número de secuencia cíclico (`0..255`) |
-
-Consulta la especificación completa y el mapeo de bits en [protocol/spec.md](protocol/spec.md).
+### Opción B — Con la App de Android (respuesta más rápida)
+1. Descarga el archivo **`.apk`** desde la sección **Releases** de este repositorio (o pulsa **QR App Android** en el panel de tu PC si lo compilaste).
+2. Instálalo en tu teléfono Android.
+3. Abre la app y pulsa **`Escanear QR`** (o **`Buscar PC`** para encontrar automáticamente tu computadora en el Wi-Fi).
 
 ---
 
-## Pruebas
+## ¿Vas a jugar con 5 a 10 personas?
 
-```powershell
-# Pruebas unitarias e integración del servidor PC (protocolo, WS, 10 slots, QR, discovery y failsafe)
-pc-server\.venv\Scripts\pytest.exe -v
+Windows solo permite conectar **4 controles de Xbox 360** al mismo tiempo. Por eso el panel asigna automáticamente:
+- **Jugadores 1 a 4:** modo **Xbox 360**.
+- **Jugadores 5 a 10:** modo **PlayStation (DualShock 4)**, que sí permite llegar hasta 10 controles a la vez.
 
-# Diagnóstico de hardware virtual (verificable en joy.cpl)
-pc-server\.venv\Scripts\python.exe pc-server\test_virtual_pad.py --profile xbox --duration 10
-
-# Pruebas de la app Flutter (en Docker)
-.\mobile-app\flutter_docker.ps1 test
-```
+También puedes cambiar el modo de cualquier jugador manualmente desde su tarjeta en el panel.
 
 ---
 
-## Solución de problemas de red
+## Solución de problemas comunes
 
-- **El teléfono muestra `ERR_ADDRESS_UNREACHABLE`:** confirma que teléfono y PC estén en la misma red (sin VPN ni datos móviles). Si el router activa *AP Isolation*, activa la **Zona con cobertura inalámbrica móvil** en Windows, conecta tu teléfono al hotspot de la PC y selecciona la IP `192.168.137.x` en el selector **Red QR** del Panel Host.
-- **El Firewall de Windows bloquea la conexión:** abre PowerShell como Administrador y permite los puertos TCP `8080` y UDP `5554-5564`:
+### El teléfono no logra abrir la página (`ERR_ADDRESS_UNREACHABLE` o tarda en cargar)
+- Comprueba que el teléfono esté en el **mismo Wi-Fi** que la PC, con **datos móviles y VPN apagados**.
+- Revisa que la dirección empiece por **`http://`** y no por `https://`.
+- **Si el Wi-Fi de tu casa bloquea la conexión entre equipos:** activa la **Zona con cobertura inalámbrica móvil** en Windows (*Configuración → Red e Internet*), conecta los teléfonos al Wi-Fi de tu PC y elige la dirección **`192.168.137.x`** en el menú **Red QR** del panel.
+- Si es la primera vez y el Firewall de Windows pregunta, permite el acceso. O abre PowerShell como Administrador y ejecuta:
   ```powershell
   New-NetFirewallRule -DisplayName "Phone Gamepad Web 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private,Public
   New-NetFirewallRule -DisplayName "Phone Gamepad UDP 5554-5564" -Direction Inbound -Protocol UDP -LocalPort 5554-5564 -Action Allow -Profile Private,Public
   ```
 
----
+### El juego no detecta el control virtual
+- Verifica que **ViGEmBus** esté instalado y funcionando: abre PowerShell y ejecuta `sc.exe query ViGEmBus` (debe mostrar `RUNNING`).
+- Abre el menú Inicio, escribe `joy.cpl` y confirma que aparece el control mientras el teléfono está conectado.
 
-## Estado del proyecto (Roadmap)
-
-- [x] **Fase 1:** Emulador virtual `ViGEmBus` (Xbox 360 / DualShock 4) y diagnóstico.
-- [x] **Fase 2:** Protocolo binario de 16 bytes, servidor UDP y failsafe de `400 ms`.
-- [x] **Fase 3:** Control web multitáctil (`60 Hz` WebSocket) con diseño OLED personalizado y QR dinámico.
-- [x] **Fase 4:** Panel Host web multi-control (hasta 10 jugadores) + App móvil nativa en Flutter (UDP `100 Hz`, RTT, escáner QR y Docker).
-- [ ] **Fase 5:** Modo USB (`adb reverse`), vibración háptica (rumble) y giroscopio.
-- [ ] **Fase 6:** Editor de posiciones de botones por juego y empaquetado ejecutable con bandeja del sistema en Windows.
+### Un botón se quedó pegado o quiero empezar de cero
+- En el panel de la PC, pulsa **`Reset`** en la tarjeta de ese jugador o **`Limpiar vacíos`** para quitar los controles que no se estén usando.
 
 ---
+
+<details>
+<summary>¿Eres desarrollador?</summary>
+
+- Especificación del protocolo de comunicación: [protocol/spec.md](protocol/spec.md)
+- Plan del proyecto y compilación del APK: [PLAN.md](PLAN.md)
+- Código del servidor PC: `pc-server/`
+- Código del control web y Panel Host: `web-mvp/`
+- Código de la app Android (Flutter): `mobile-app/`
+
+</details>
 
 ## Licencia
 
-Distribuido bajo la licencia [MIT](LICENSE).
+Uso libre bajo la licencia [MIT](LICENSE).
